@@ -14,7 +14,7 @@
 int get_settings_sub_count(void) {
     switch (g_settings_subview) {
         case SETTINGS_VIEW_CATEGORIES: return 6;
-        case SETTINGS_VIEW_ACTIVITIES: return 5;
+        case SETTINGS_VIEW_ACTIVITIES: return 6;
         case SETTINGS_VIEW_DISPLAY:    return 10;
         case SETTINGS_VIEW_THEME_SCHEDULE: return 6;
         case SETTINGS_VIEW_TOUCH:      return 6;
@@ -431,28 +431,31 @@ void render_settings_screen(void) {
             render_settings_categories();
             break;
         case SETTINGS_VIEW_ACTIVITIES: {
-            const char *labels[5] = { tr(STR_CONFIRM_SWITCH), tr(STR_LANGUAGE), tr(STR_SYNC_CONFIG_HUB), tr(STR_ACTIVITY_ORDER), tr(STR_NUMPAD_ENABLE) };
-            char values[5][32];
+            const char *labels[6] = { tr(STR_CONFIRM_SWITCH), tr(STR_LANGUAGE), tr(STR_SYNC_CONFIG_HUB), tr(STR_ACTIVITY_ORDER), tr(STR_NUMPAD_ENABLE), tr(STR_CLOCK_FORMAT) };
+            char values[6][32];
             snprintf(values[0], sizeof(values[0]), "[ %s ]", g_confirm_activity ? tr(STR_CONFIRM_PROMPT) : tr(STR_CONFIRM_INSTANT));
             snprintf(values[1], sizeof(values[1]), "[ %s ]", remote_lang_name(g_language));
             snprintf(values[2], sizeof(values[2]), "v%d %s", g_config_version, g_update_config_available ? "[NEW]" : "[OK]");
             snprintf(values[3], sizeof(values[3]), "[ %s ]", g_activity_order == ACTIVITY_ORDER_MOST_USED ? tr(STR_DETAIL_MOST_USED) : tr(STR_DETAIL_YOURS));
             snprintf(values[4], sizeof(values[4]), "[ %s ]", g_numpad_enabled ? tr(STR_DETAIL_ON) : tr(STR_DETAIL_OFF));
-            uint16_t cols[5] = {
+            snprintf(values[5], sizeof(values[5]), "[ %s ]", g_clock_format == CLOCK_FORMAT_12H ? "12h" : "24h");
+            uint16_t cols[6] = {
                 g_confirm_activity ? RGB_GREEN : RGB_TEXT_MUTED,
                 RGB_TEAL,
                 g_update_config_available ? RGB_YELLOW : RGB_TEAL,
                 RGB_TEAL,
-                g_numpad_enabled ? RGB_GREEN : RGB_RED
+                g_numpad_enabled ? RGB_GREEN : RGB_RED,
+                RGB_TEAL
             };
-            const char *icons[5] = {
+            const char *icons[6] = {
                 "/opt/luadraws/appscommon/asset/settings/checkmark.png",
                 "/opt/luadraws/appscommon/asset/footer/settings.png",
                 "/opt/luadraws/appscommon/asset/footer/devices.png",
                 "/opt/luadraws/appscommon/asset/footer/menu.png",
-                "/opt/luadraws/appscommon/asset/footer/menu.png"
+                "/opt/luadraws/appscommon/asset/footer/menu.png",
+                "/opt/luadraws/appscommon/asset/clock_small.png"
             };
-            render_settings_items(tr(STR_CAT_CONFIG), 5, labels, values, cols, icons, g_selected_sub_item);
+            render_settings_items(tr(STR_CAT_CONFIG), 6, labels, values, cols, icons, g_selected_sub_item);
             break;
         }
         case SETTINGS_VIEW_THEME_SCHEDULE: {
@@ -463,8 +466,8 @@ void render_settings_screen(void) {
             snprintf(values[1], sizeof(values[1]), "%s", tr(g_theme_auto ? STR_THEME_ON : STR_THEME_OFF));
             fb_fit_text_aa(values[2], sizeof(values[2]), g_theme_day, &g_font_main, 85);
             fb_fit_text_aa(values[3], sizeof(values[3]), g_theme_night, &g_font_main, 85);
-            snprintf(values[4], sizeof(values[4]), "%02d:00", g_night_start_hour);
-            snprintf(values[5], sizeof(values[5]), "%02d:00", g_night_end_hour);
+            format_hour(g_night_start_hour, values[4], sizeof(values[4]));
+            format_hour(g_night_end_hour, values[5], sizeof(values[5]));
             render_settings_items(tr(STR_DISPLAY_THEME), 6, labels, values, NULL, NULL, g_selected_sub_item);
             break;
         }
@@ -475,12 +478,14 @@ void render_settings_screen(void) {
                                  : (g_font_size == RF_FONT_XLARGE ? tr(STR_FONT_XLARGE) : tr(STR_FONT_NORMAL));
             const char *row_val = (g_row_size == ROW_SIZE_LARGE) ? tr(STR_FONT_LARGE)
                                 : (g_row_size == ROW_SIZE_XLARGE ? tr(STR_FONT_XLARGE) : tr(STR_FONT_NORMAL));
-            char values[10][32];
+            char values[10][32], night_start[16], night_end[16];
+            format_hour(g_night_start_hour, night_start, sizeof(night_start));
+            format_hour(g_night_end_hour, night_end, sizeof(night_end));
             snprintf(values[0], sizeof(values[0]), tr(STR_DETAIL_FORMAT_LVL_D), g_brightness_val);
             snprintf(values[1], sizeof(values[1]), tr(STR_DETAIL_FORMAT_DS), g_timeout_seconds);
             snprintf(values[2], sizeof(values[2]), "[ %s ]", g_btn_backlight_mode == 0 ? tr(STR_DETAIL_OFF) : (g_btn_backlight_mode == 1 ? tr(STR_DETAIL_ON) : tr(STR_DETAIL_NIGHT)));
-            snprintf(values[3], sizeof(values[3]), "[ %02d:00 ]", g_night_start_hour);
-            snprintf(values[4], sizeof(values[4]), "[ %02d:00 ]", g_night_end_hour);
+            snprintf(values[3], sizeof(values[3]), "[ %s ]", night_start);
+            snprintf(values[4], sizeof(values[4]), "[ %s ]", night_end);
             snprintf(values[5], sizeof(values[5]), "[ %s ]", g_theme.label);
             snprintf(values[6], sizeof(values[6]), "[ %s ]", g_physical_nav_enabled ? tr(STR_DETAIL_LIST) : layouts[g_home_layout]);
             snprintf(values[7], sizeof(values[7]), "[ %s ]", g_clean_wake ? tr(STR_DETAIL_ON) : tr(STR_DETAIL_OFF));

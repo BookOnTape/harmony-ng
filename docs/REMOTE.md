@@ -395,7 +395,7 @@ The remote's settings menu has six categories (`payload/source/remote/remote_ui_
 
 ```
 [SETTINGS]
-  ├── 1. CONFIG          --> Confirm switch, language, sync config from Hub, activity order
+  ├── 1. CONFIG          --> Confirm switch, language, sync config from Hub, activity order, number pad, clock
   ├── 2. DISPLAY         --> Brightness, timeout, button backlight, night start and end, theme, home layout
   ├── 3. TOUCH           --> Touchscreen, capacitive buttons, sensitivity, physical button nav, vibration, Home key
   ├── 4. POWER           --> Tilt / pickup wake, gyroscope rate, deep standby, battery, debug logging, suspend
@@ -417,6 +417,7 @@ Pages have no Back item: swipe left to right, or press `Back`, to return to the 
 - **`Sync Config from Hub`**: shows the config version (`[NEW]` when the Hub has a newer one) and asks the Hub for a full config push.
 - **`Activity Order`**: `[ YOURS ]` (the Hub's order) or `[ MOST USED ]`.
 - **`Number Pad`**: `[ ON ]` (default) or `[ OFF ]`: the number pad of every activity (an activity can also turn its own off in the web UI, `numpadDisabled`). Kept by the Hub as `numpadEnabled` of the remote settings.
+- **`Clock`**: `[ 24h ]` (default) or `[ 12h ]`. With `12h` the status bar shows `9:30` or `11:59` (no leading zero and no AM/PM, so it fits the same slot as `00:00`), and Night Starts / Night Ends on the Display and Theme pages show `10 PM` / `7 AM`. A local key of the remote (`clock_format`, 0 or 1, in `/data/remote_settings.conf`): the Hub does not keep or push it, and the RF protocol is unchanged.
 
 ### 2. `DISPLAY`
 - **`Display Brightness`**: `[ LVL 1 ]` to `[ LVL 5 ]`. Adjusts LCD backlight PWM duty cycle.
@@ -426,7 +427,7 @@ Pages have no Back item: swipe left to right, or press `Back`, to return to the 
   - `OFF`: Keypad white LEDs disabled.
   - `ON`: Keypad LEDs illuminated while screen is awake.
   - `NIGHT`: Keypad LEDs illuminated only during the night window below.
-- **`Night Starts`**, **`Night Ends`**: `[ HH:00 ]`, one hour per tap. The window of the `NIGHT` backlight.
+- **`Night Starts`**, **`Night Ends`**: `[ HH:00 ]` (`[ 10 PM ]` with the 12-hour clock, Config > Clock), one hour per tap. The window of the `NIGHT` backlight.
 - **`Theme`**: opens the manual/day/night theme settings described below.
 - **`Home Layout`**: `[ THEME ]` (the theme's layout), `[ LIST ]`, `[ GRID ]` or `[ CAROUSEL ]` (one activity per page, dragged sideways — with two or more activities, sideways swipes page between activity cards rather than opening commands; tap a card to open or start it). Shows `[ LIST ]` while Physical Button Nav is on.
 - **`Clean Wake`**: `[ OFF ]` (default) or `[ ON ]`. Whether the panel stays powered while the screen is off; takes effect from the next blank.

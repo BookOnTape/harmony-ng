@@ -134,6 +134,11 @@ void execute_settings_action(int idx) {
                 g_numpad_enabled = !g_numpad_enabled;
                 save_settings_conf();
                 break;
+            case 5:   /* the status bar clock and the night hours in Display */
+                g_clock_format = (g_clock_format + 1) % CLOCK_FORMAT_COUNT;
+                save_settings_conf();
+                g_screen_dirty = true;
+                break;
             default: break;
         }
         return;
